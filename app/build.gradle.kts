@@ -11,8 +11,8 @@ android {
         applicationId = "net.wp.client"
         minSdk = 26
         targetSdk = 36
-        versionCode = 39
-        versionName = "1.38"
+        versionCode = 41
+        versionName = "1.40"
         // Release ships arm64 only (see androidComponents below); the emulator
         // build also carries x86_64 so the same code can be exercised locally.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }

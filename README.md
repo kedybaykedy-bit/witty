@@ -6,6 +6,8 @@ cihazın içinde çalışır, hiçbir sunucuya bağlanmaz.
 
 Adı, motorun adı **w**hatsmeow ile **kitty**'nin birleşimi: **witty**.
 
+English: [README.en.md](README.en.md)
+
 | | |
 |---|---|
 | APK boyutu | **18 MB** (arm64, sürüm derlemesi) |
@@ -154,3 +156,7 @@ Bu istemci resmî WhatsApp uygulaması değildir ve WhatsApp kullanım şartlar�
 aykırıdır. Bağlı cihaz olarak çalıştığı için ana telefonundaki uygulama
 etkilenmez, ancak hesap kısıtlaması riski gerçekçidir — ilk denemeleri kritik
 olmayan bir numarada yap.
+
+## Lisans
+
+MIT — bkz. [LICENSE](LICENSE).

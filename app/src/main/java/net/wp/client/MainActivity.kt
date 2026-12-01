@@ -59,13 +59,25 @@ class MainActivity : FragmentActivity() {
     private val lockHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val lockRunnable = Runnable { Core.lockNow() }
 
-    override fun onStop() {
-        super.onStop()
+    /**
+     * Lock is driven by focus, not by a fixed delay after backgrounding:
+     * while the activity is resumed the app never locks itself, and three
+     * seconds after it loses the foreground the lock screen comes back.
+     *
+     * onPause (rather than onWindowFocusChanged) is used on purpose: Compose
+     * dialogs and bottom sheets live in their own window and would otherwise
+     * drop window focus and lock the app while the user is still inside it.
+     */
+    override fun onPause() {
+        super.onPause()
         if (isChangingConfigurations) return
-        // Grace period: picking a photo or typing in another app for a few
-        // seconds should not slam the lock screen in the user's face.
         lockHandler.removeCallbacks(lockRunnable)
-        lockHandler.postDelayed(lockRunnable, 8000)
+        lockHandler.postDelayed(lockRunnable, 3000)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lockHandler.removeCallbacks(lockRunnable)
     }
 
     override fun onStart() {
