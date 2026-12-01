@@ -47,6 +47,8 @@ object Core {
     val blocked = MutableStateFlow<List<String>>(emptyList())
     val lockEnabled = MutableStateFlow(false)
     val locked = MutableStateFlow(false)
+    /** Also lock the phone's own screen (needs the device-admin permission). */
+    val lockDeviceScreen = MutableStateFlow(false)
     val wallpaperRev = MutableStateFlow(0)
     /** -1 = idle, otherwise the percentage WhatsApp reports for history sync. */
     val syncProgress = MutableStateFlow(-1)
@@ -92,6 +94,7 @@ object Core {
         )
         theme.value = db.get("theme", "system")
         lockEnabled.value = db.get("app_lock", "false") == "true"
+        lockDeviceScreen.value = db.get("lock_device_screen", "false") == "true"
         // Cold start with the lock enabled should ask for authentication too.
         locked.value = lockEnabled.value
         resolveQuick()
@@ -1605,8 +1608,37 @@ object Core {
         if (!on) locked.value = false
     }
 
+    fun setLockDeviceScreen(on: Boolean) {
+        db.put("lock_device_screen", on.toString())
+        lockDeviceScreen.value = on
+    }
+
+    private fun adminComponent() =
+        android.content.ComponentName(app, net.wp.client.WpDeviceAdmin::class.java)
+
+    fun deviceAdminActive(): Boolean = runCatching {
+        val dpm = app.getSystemService(android.app.admin.DevicePolicyManager::class.java)
+        dpm != null && dpm.isAdminActive(adminComponent())
+    }.getOrDefault(false)
+
+    fun deviceAdminRequestIntent(): android.content.Intent =
+        android.content.Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+            putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent())
+            putExtra(
+                android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                "witty, uygulama kilitlendiğinde telefonun kendi ekranını da kilitlemek için bu izni ister. " +
+                    "Başka hiçbir yönetici yetkisi kullanılmaz.",
+            )
+        }
+
     fun lockNow() {
-        if (lockEnabled.value) locked.value = true
+        if (!lockEnabled.value) return
+        locked.value = true
+        if (!lockDeviceScreen.value) return
+        runCatching {
+            val dpm = app.getSystemService(android.app.admin.DevicePolicyManager::class.java)
+            if (dpm != null && dpm.isAdminActive(adminComponent())) dpm.lockNow()
+        }
     }
 
     fun unlockNow() {

@@ -1,5 +1,7 @@
 package net.wp.client.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,6 +56,15 @@ import net.wp.client.R
 fun SettingsScreen(onBack: (() -> Unit)?, onOpenPrivacy: () -> Unit = {}) {
     val conn by Core.conn.collectAsStateWithLifecycle()
     val lockEnabled by Core.lockEnabled.collectAsStateWithLifecycle()
+    val lockDeviceScreen by Core.lockDeviceScreen.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val adminLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        // The system dialog is the only place the grant can happen; mirror the
+        // result instead of trusting the switch position.
+        Core.setLockDeviceScreen(Core.deviceAdminActive())
+    }
     val storage by Core.storage.collectAsStateWithLifecycle()
     val theme by Core.theme.collectAsStateWithLifecycle()
     var editName by remember { mutableStateOf(false) }
@@ -223,6 +235,39 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenPrivacy: () -> Unit = {}) {
                             checked = lockEnabled,
                             onCheckedChange = { Core.setLockEnabled(it) },
                         )
+                    }
+                    if (lockEnabled) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    "Telefon ekranını da kilitle",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                                Text(
+                                    "Uygulama kilitlenince telefonun kendi ekran kilidi de devreye girer. " +
+                                        "Bunun için cihaz yöneticisi izni gerekir.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Switch(
+                                checked = lockDeviceScreen,
+                                onCheckedChange = { on ->
+                                    when {
+                                        !on -> Core.setLockDeviceScreen(false)
+                                        Core.deviceAdminActive() -> Core.setLockDeviceScreen(true)
+                                        else -> runCatching {
+                                            adminLauncher.launch(Core.deviceAdminRequestIntent())
+                                        }.onFailure {
+                                            net.wp.client.core.Notifier.toast(
+                                                context, "Cihaz yöneticisi ekranı açılamadı"
+                                            )
+                                        }
+                                    }
+                                },
+                            )
+                        }
                     }
                     Spacer(Modifier.height(6.dp))
                     TextButton(onClick = onOpenPrivacy) {

@@ -40,7 +40,8 @@ English: [README.en.md](README.en.md)
 - QR kod veya **telefon numarası kodu** ile eşleştirme
 - Ön plan servisi ile arka planda mesaj alma + bildirimler
 - Profil adı, hakkımda, tema seçimi, oturum kapatma
-- **Uygulama kilidi**: parmak izi / yüz / ekran kilidi (biometric + cihaz kimliği yedeği)
+- **Uygulama kilidi**: parmak izi / yüz / ekran kilidi (biometric + cihaz kimliği yedeği);
+  istenirse kilitlenince telefonun kendi ekranını da kilitler (cihaz yöneticisi izniyle)
 - **Gizlilik ekranı**: durum gizliliği (herkes/kişiler/hariç tutulanlar/kimse) + engellenenler listesi
 - **Fotoğraf kalitesi**: otomatik / yüksek / orta / orijinal (yeniden sıkıştırma)
 - Grup fotoğrafı değiştirme, üye eklemeyi kişi listesinden seçme

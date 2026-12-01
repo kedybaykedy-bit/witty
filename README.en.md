@@ -38,7 +38,8 @@ The name is **w**hatsmeow + **kitty** = **witty**.
 - Pairing by QR code or **phone number code**
 - Foreground service for background message delivery + notifications
 - Profile name, about, theme selection, log out
-- **App lock**: fingerprint / face / device credential (biometric with device-credential fallback)
+- **App lock**: fingerprint / face / device credential (biometric with device-credential fallback);
+  optionally locks the phone's own screen too (requires the device-admin grant)
 - **Privacy screen**: status privacy (everyone/contacts/except/nobody) + blocked list
 - **Photo quality**: auto / high / medium / original (recompression)
 - Group photo change, member picker from contacts

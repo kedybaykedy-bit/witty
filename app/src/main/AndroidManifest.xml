@@ -49,5 +49,18 @@
         <receiver
             android:name=".ReplyReceiver"
             android:exported="false" />
+
+        <!-- Only used to lock the phone screen together with the app lock. -->
+        <receiver
+            android:name=".WpDeviceAdmin"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
