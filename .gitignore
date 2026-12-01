@@ -1,0 +1,12 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+# gomobile output, rebuilt with build.sh
+app/libs/*
+# signing material
+*.jks
+*.keystore
